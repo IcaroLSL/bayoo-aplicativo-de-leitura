@@ -1,5 +1,5 @@
-import { Controller, Control, FieldPath, FieldValues, FieldError } from 'react-hook-form';
-import { Text, TextInput, View } from 'react-native';
+import { Controller, Control, FieldPath, FieldValues } from 'react-hook-form';
+import { Text, TextInput, View, useColorScheme } from 'react-native';
 
 type TextFieldProps<T extends FieldValues> = {
     control: Control<T>;
@@ -12,6 +12,9 @@ export function TextField<T extends FieldValues>({
     name,
     placeholder,
 }: TextFieldProps<T>) {
+    const colorScheme = useColorScheme();
+    const placeholderColor = colorScheme === 'dark' ? '#ffffff' : '#cccccc';
+
     return (
         <>
             <Controller
@@ -23,6 +26,7 @@ export function TextField<T extends FieldValues>({
                         <TextInput
                             className={`border min-w-full max-w-full py-4 px-4 rounded-md  ${error ? 'border-red-500' : ' border-gray-300'}`}
                             placeholder={placeholder}
+                            placeholderTextColor={placeholderColor}
                             onChangeText={onChange}
                             value={value}
                         />

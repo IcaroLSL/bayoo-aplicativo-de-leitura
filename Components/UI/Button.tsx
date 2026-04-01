@@ -13,7 +13,7 @@ interface ButtonProps {
 export function Button({ children, onPress, variant = 'default', className = '', disabled }: ButtonProps) {
 
   const buttonVariants = {
-    default: `bg-[#2C8F5C] active:bg-[#1E6B42] active:opacity-75 font-bold text-white ${disabled ? 'opacity-50' : ''}`,
+    default: `bg-dark-blue-500 active:bg-dark-blue-600 dark:bg-primary-500 dark:active:bg-primary-600 active:opacity-75 font-bold text-white ${disabled ? 'opacity-50' : ''}`,
     outline: `border border-green-500 text-green-500 font-bold active:bg-green-500/10 active:opacity-75 ${disabled ? 'opacity-50' : ''}`,
   };
 

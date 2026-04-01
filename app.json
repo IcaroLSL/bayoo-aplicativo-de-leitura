@@ -16,7 +16,7 @@
     ],
     "orientation": "portrait",
     "icon": "./Assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "splash": {
       "image": "./Assets/splash.png",
       "resizeMode": "contain",

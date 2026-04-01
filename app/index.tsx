@@ -1,5 +1,5 @@
 import { ScreenContent } from 'Components/Page/ScreenContent';
-import { Image, Pressable, Switch, Text, View } from 'react-native';
+import { Image, Pressable, Switch, Text, View, useColorScheme } from 'react-native';
 import { loginSchema } from 'Schemas/validationSchemas';
 import { set, useForm } from 'react-hook-form';
 import * as yup from 'yup';
@@ -35,19 +35,25 @@ export default function Login() {
     }
   };
 
+  const colorScheme = useColorScheme();
+  const imageSource = colorScheme === 'dark' ? require('../Assets/bayoo-dark.png') : require('../Assets/bayoo-light.png');
   return (
     <ScreenContent title="Login" path="App.tsx">
       <View className='gap-4 flex items-center w-full'>
-        <Image source={require('../Assets/condlink-fav.png')} className='w-48 h-48 mb-4' />
-
+        <TextApp className='text-3xl font-bold'>Bem-vindo de volta!</TextApp>
+        <TextApp className='text-gray-600 dark:text-gray-400'>Faça login para continuar</TextApp>
+      </View>
+      <View className='gap-4 flex items-center w-full'>
+        <Image source={imageSource} className='w-48 h-48 mb-4' />
+        
         <View>
-          <TextApp className='font-bold'>Seu usuário:</TextApp>
-          <TextField<LoginData> control={control} name="username" placeholder="Digite seu usuário" />
+          <TextApp className='font-bold '>Username: </TextApp>
+          <TextField<LoginData> control={control} name="username" placeholder="Write your username" />
         </View>
 
         <View>
-          <TextApp className='font-bold'>Senha:</TextApp>
-          <PasswordField<LoginData> control={control} name="password" placeholder="Digite sua senha" />
+          <TextApp className='font-bold'>Password:</TextApp>
+          <PasswordField<LoginData> control={control} name="password" placeholder="Write your password" />
         </View>
 
         { errorMessage && (<TextApp className='text-red-500'>{errorMessage}</TextApp>) }
@@ -55,7 +61,7 @@ export default function Login() {
         <View className='w-full'>
           <Button className='w-full' onPress={handleSubmit(onSubmit)} variant="default" disabled={loading}>
             <TextApp className='text-white font-bold'>
-              {loading ? 'Entrando...' : 'Entrar'}
+              {loading ? 'Login...' : 'Login'}
             </TextApp>
           </Button>
         </View>

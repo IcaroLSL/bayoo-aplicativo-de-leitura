@@ -22,7 +22,7 @@ export const ScreenContent: React.FC<ScreenContentProps> = ({ title, path, child
 
   return (
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-      <SafeAreaView className='h-[100%] w-[100%] bg-white'>
+      <SafeAreaView className='h-[100%] w-[100%] bg-white dark:bg-gray-900'>
         {path !== "App.tsx" && (
           <View className='w-full bg-green-700 flex flex-row justify-between p-2 items-center '>
             <Button onPress={handleLogoutModal} className='p-1 relative bg-transparent'>
