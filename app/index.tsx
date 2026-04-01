@@ -38,7 +38,7 @@ export default function Login() {
   return (
     <ScreenContent title="Login" path="App.tsx">
       <View className='gap-4 flex items-center w-full'>
-        <Image source={require('../assets/condlink-fav.png')} className='w-48 h-48 mb-4' />
+        <Image source={require('../Assets/condlink-fav.png')} className='w-48 h-48 mb-4' />
 
         <View>
           <TextApp className='font-bold'>Seu usuário:</TextApp>
@@ -62,7 +62,7 @@ export default function Login() {
 
         <View className='flex flex-row gap-1 items-center'>
           <Switch
-            trackColor={{ false: "#767577", true: "#2C8F5C" }}
+            trackColor={{ false: "#767577", true: "#0ea5e9" }}
             thumbColor={isConnected ? "#ffffff" : "#ffffff"}
             value={isConnected}
             onValueChange={setIsConnected}
