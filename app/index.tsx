@@ -73,12 +73,11 @@ export default function Login() {
             value={isConnected}
             onValueChange={setIsConnected}
           />
-          <TextApp>Manter conectado</TextApp>
+          <TextApp>Stay connected</TextApp>
         </View>
 
         <View>
-          <TextApp>Esqueceu usuário ou senha? <TextApp className='font-bold'>Obtenha Ajuda</TextApp></TextApp>
-          <TextApp>Nossa <Link className='font-bold' href="https://example.com/privacy-policy">política de privacidade</Link></TextApp>
+          <TextApp>Forgot username or password? </TextApp>
         </View>
       </View>
     </ScreenContent>
