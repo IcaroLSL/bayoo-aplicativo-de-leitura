@@ -17,7 +17,7 @@ type LoginData = yup.InferType<typeof loginSchema>;
 export default function Login() {
   const { control, handleSubmit, formState: { errors } } = useForm<LoginData>({
     resolver: yupResolver(loginSchema),
-    defaultValues: { username: '', password: '' },
+    defaultValues: { username: 'admin', password: 'password' },
   });
   const { validateLogin, loading } = useValidateLogin();
   const router = useRouter();
@@ -25,11 +25,9 @@ export default function Login() {
   const [errorMessage, setErrorMessage] = useState('');
 
   const onSubmit = async (formData: LoginData) => {
-    // const isValid = await validateLogin(formData.username, formData.password);
-    const isValid = await validateLogin("admin", "password");
-
+    const isValid = await validateLogin(formData.username, formData.password);
     if (isValid) {
-      router.navigate('/');
+      router.navigate('/home');
     } else {
       setErrorMessage('Usuário ou senha inválidos. Tente novamente.');
     }

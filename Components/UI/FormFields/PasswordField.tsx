@@ -24,7 +24,7 @@ export function PasswordField<T extends FieldValues>({ control, name, placeholde
                     <View className='gap-2  w-full' >
                         <View className='items-center w-full'>
                             <TextInput
-                                className={`border  py-4 px-4 min-w-full max-w-full  rounded-md  ${error ? 'border-red-500' : 'border-gray-300'}`}
+                                className={`border  py-4 px-4 min-w-full max-w-full  rounded-md  text-black dark:text-white ${error ? 'border-red-500' : 'border-gray-300'}`}
                                 placeholder={placeholder}
                                 placeholderTextColor={placeholderColor}
                                 secureTextEntry={!isPasswordVisible}

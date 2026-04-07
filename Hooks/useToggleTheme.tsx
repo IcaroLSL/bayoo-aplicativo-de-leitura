@@ -1,35 +1,73 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Appearance, ColorSchemeName } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useColorScheme } from 'nativewind';
 
-export interface ThemeManagerInterface {
-    status: boolean;
-    toggle: () => void;
-}
+type ThemeMode = 'light' | 'dark';
 
-export function useTheme(): ThemeManagerInterface {
-    const [isDark, setIsDark] = useState<boolean>(() => {
-        try {
-            if (typeof window === 'undefined') return false;
-            const saved = localStorage.getItem('theme');
-            if (saved) return saved === 'dark';
-            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-            return !!prefersDark;
-        } catch {
-            return false;
-        }
-    });
+const STORAGE_KEY = '@bayoo:theme';
+
+const normalizeScheme = (scheme: ColorSchemeName): ThemeMode =>
+    scheme === 'light' ? 'light' : 'dark';
+
+
+export function useToggleTheme() {
+    const { colorScheme, setColorScheme } = useColorScheme();
+    const [theme, setTheme] = useState<ThemeMode>(normalizeScheme(colorScheme ?? Appearance.getColorScheme()));
 
     useEffect(() => {
-        if (typeof document !== 'undefined') {
-            if (isDark) document.documentElement.classList.add('dark');
-            else document.documentElement.classList.remove('dark');
-        }
+        (async () => {
+            try {
+                const saved = await AsyncStorage.getItem(STORAGE_KEY);
+                if (saved === 'light' || saved === 'dark') {
+                    setTheme(saved);
+                    setColorScheme(saved);
+                    return;
+                }
 
-        try {
-            if (typeof window !== 'undefined') localStorage.setItem('theme', isDark ? 'dark' : 'light');
-        } catch {}
-    }, [isDark]);
+                const deviceTheme = normalizeScheme(Appearance.getColorScheme());
+                setTheme(deviceTheme);
+                setColorScheme(deviceTheme);
+            } catch {
+                const fallbackTheme = normalizeScheme(Appearance.getColorScheme());
+                setTheme(fallbackTheme);
+                setColorScheme(fallbackTheme);
+            }
+        })();
+    }, [setColorScheme]);
 
-    const toggle = () => setIsDark((v) => !v);
+    useEffect(() => {
+        const nextTheme = normalizeScheme(colorScheme ?? Appearance.getColorScheme());
+        setTheme((currentTheme) => (currentTheme === nextTheme ? currentTheme : nextTheme));
+    }, [colorScheme]);
 
-    return { status: isDark, toggle };
+    const toggleTheme = useCallback(async () => {
+        const next: ThemeMode = theme === 'light' ? 'dark' : 'light';
+        setTheme(next);
+        setColorScheme(next);
+        await AsyncStorage.setItem(STORAGE_KEY, next);
+    }, [theme, setColorScheme]);
+
+    const setLightTheme = useCallback(async () => {
+        setTheme('light');
+        setColorScheme('light');
+        await AsyncStorage.setItem(STORAGE_KEY, 'light');
+    }, [setColorScheme]);
+
+    const setDarkTheme = useCallback(async () => {
+        setTheme('dark');
+        setColorScheme('dark');
+        await AsyncStorage.setItem(STORAGE_KEY, 'dark');
+    }, [setColorScheme]);
+
+    return useMemo(
+        () => ({
+            theme,
+            isDark: theme === 'dark',
+            toggleTheme,
+            setLightTheme,
+            setDarkTheme,
+        }),
+        [theme, toggleTheme, setLightTheme, setDarkTheme]
+    );
 }

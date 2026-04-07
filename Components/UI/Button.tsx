@@ -14,7 +14,7 @@ export function Button({ children, onPress, variant = 'default', className = '',
 
   const buttonVariants = {
     default: `bg-dark-blue-500 active:bg-dark-blue-600 dark:bg-primary-500 dark:active:bg-primary-600 active:opacity-75 font-bold text-white ${disabled ? 'opacity-50' : ''}`,
-    outline: `border border-green-500 text-green-500 font-bold active:bg-green-500/10 active:opacity-75 ${disabled ? 'opacity-50' : ''}`,
+    outline: `border border-dark-blue-500 text-dark-blue-500 dark:text-primary-500 dark:font-bold active:bg-dark-blue-600/10 active:opacity-75 ${disabled ? 'opacity-50' : ''}`,
   };
 
   return (
