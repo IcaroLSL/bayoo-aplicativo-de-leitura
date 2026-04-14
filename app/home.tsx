@@ -1,5 +1,5 @@
 import { ScreenContent } from 'Components/Page/ScreenContent';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { Image, Text, View, StyleSheet, ScrollView, Pressable } from 'react-native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
@@ -14,15 +14,15 @@ const styles = StyleSheet.create({
 interface MenuIcons {
   id: string;
   name: string;
-  path: string
+  path: Href
 }
 
 
 export default function Home() {
 
-  const data: 
+  const data:
     MenuIcons[] = [
-      { id: '1', name: 'book', path: 'animais/lista' },
+      { id: '1', name: 'book', path: '/manga' },
       { id: '2', name: 'settings', path: '/settings' },
     ];
 
@@ -44,7 +44,7 @@ export default function Home() {
         <ScrollView className='flex-1'>
           <View className='flex-row flex-wrap justify-center gap-4'>
             {data.map((item) => (
-              <Pressable key={item.id} onPress={()=>router.push(`./${item.path}`)} className='w-[6em] h-[6em] bg-dark-blue-500 active:bg-dark-blue-600 active:opacity-75 rounded-lg flex items-center justify-center'>
+              <Pressable key={item.id} onPress={() => router.push(item.path)} className='w-[6em] h-[6em] bg-dark-blue-500 active:bg-dark-blue-600 active:opacity-75 rounded-lg flex items-center justify-center'>
                 <MaterialIcons name={item.name} size={30} color="white" />
               </Pressable>
             ))}

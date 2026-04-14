@@ -1,13 +1,13 @@
 import { ScreenContent } from 'Components/Page/ScreenContent';
-import { Image, Pressable, Switch, Text, View, useColorScheme } from 'react-native';
+import { Image, Switch, View, useColorScheme } from 'react-native';
 import { loginSchema } from 'Schemas/validationSchemas';
-import { set, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { TextField } from 'Components/UI/FormFields/TextField';
 import { PasswordField } from 'Components/UI/FormFields/PasswordField';
 import { useState } from 'react';
-import { Link, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useValidateLogin } from 'Hooks/useValidateLogin';
 import { Button } from 'Components/UI/Button';
 import { TextApp } from 'Components/UI/Text';

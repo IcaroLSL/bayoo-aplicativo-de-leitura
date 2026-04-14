@@ -24,9 +24,9 @@ export default function ModalComponent({
             onRequestClose={onClose}
         >
             <View className="flex-1 items-center bg-black/50">
-                <View className="bg-white absolute rounded-lg w-4/5 max-w-sm p-6 mt-[20vh] shadow-lg">
+                <View className="bg-white dark:bg-gray-800 absolute rounded-lg w-4/5 max-w-sm p-6 mt-[20vh] shadow-lg">
                     {title && (
-                            <Text className="text-lg font-bold text-gray-800 mb-4">
+                            <Text className="text-lg font-bold text-black dark:text-white mb-4">
                                 {title}
                             </Text>
                     )}

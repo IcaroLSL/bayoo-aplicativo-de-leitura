@@ -1,0 +1,86 @@
+import * as yup from 'yup';
+import { cadastroMangaSchema } from 'Schemas/cadastroMangaSchemas';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { TextField } from 'Components/UI/FormFields/TextField';
+import { SelectField } from 'Components/UI/FormFields/SelectField';
+import { TextApp } from 'Components/UI/Text';
+import { Button } from 'Components/UI/Button';
+import { EmptyLine } from 'Components/UI/EmptyLine';
+import { ScreenContent } from 'Components/Page/ScreenContent';
+import { useForm } from 'react-hook-form';
+import { useValidateManga } from 'Hooks/useValidateManga';
+import { useState } from 'react';
+import { View, Text } from 'react-native';
+
+type MangaData = yup.InferType<typeof cadastroMangaSchema>;
+
+export default function Manga() {
+    const allowMultipleGenres = true;
+    const genreOptions = [
+        { label: 'Action', value: 'action' },
+        { label: 'Adventure', value: 'adventure' },
+        { label: 'Comedy', value: 'comedy' },
+        { label: 'Drama', value: 'drama' },
+        { label: 'Fantasy', value: 'fantasy' },
+        { label: 'Horror', value: 'horror' },
+        { label: 'Mystery', value: 'mystery' },
+        { label: 'Romance', value: 'romance' },
+        { label: 'Sci-Fi', value: 'sci-fi' },
+        { label: 'Slice of Life', value: 'slice-of-life' },
+    ];
+
+    const { control, handleSubmit, watch, formState: { errors } } = useForm<MangaData>({
+        resolver: yupResolver(cadastroMangaSchema),
+        defaultValues: { name: '', genre: allowMultipleGenres ? [] : '', url: '', author: '' },
+    });
+
+    const selectedGenre = watch('genre');
+    const selectedGenreValues = Array.isArray(selectedGenre)
+        ? selectedGenre
+        : typeof selectedGenre === 'string' && selectedGenre.length > 0
+            ? [selectedGenre]
+            : [];
+    const selectedGenreLabels = genreOptions
+        .filter((option) => selectedGenreValues.includes(option.value))
+        .map((option) => option.label)
+        .join(', ');
+
+    const { validateManga, loading } = useValidateManga();
+    const [errorMessage, setErrorMessage] = useState('');
+    const onSubmit = async (formData: MangaData) => {
+        const isValid = await validateManga(formData.name);
+        if (isValid) {
+            <TextApp className='text-green-500'>Manga created has been submitted!</TextApp>
+        } else {
+            setErrorMessage('Invalid manga. try again.');
+            console.log('Validation failed for manga:', formData.name);
+            console.log('Validation errors:', errors);
+        }
+    };
+
+	return (
+		<ScreenContent title='Manga' path='manga/index'>
+			<TextApp className='text-2xl font-bold'>Cadastre seu manga</TextApp>
+            <View className='gap-4 flex items-center w-full'>
+              <EmptyLine size='small' />
+	    		<TextField<MangaData> control={control}	name='name'	placeholder='Enter manga name'	/>
+                <TextField<MangaData> control={control} name='url' placeholder='Enter manga URL' />
+                <TextField<MangaData> control={control} name='author' placeholder='Enter author name' />
+                <SelectField<MangaData> control={control} name='genre' placeholder='Select genre' multiple={allowMultipleGenres} options={genreOptions} />
+                {/* <Text className='w-full text-gray-600 dark:text-gray-400'>
+                    {selectedGenreLabels ? `Selecionado: ${selectedGenreLabels}` : 'Nenhum gênero selecionado'}
+                </Text> */}
+            
+                { errorMessage && (<TextApp className='text-red-500'>{errorMessage}</TextApp>) }
+
+                <View className='w-full'>
+                    <Button className='w-full' onPress={handleSubmit(onSubmit)} variant="default" disabled={loading}>
+                        <TextApp className='text-white font-bold'>
+                            {loading ? 'Sending...' : 'Submit'}
+                        </TextApp>
+                    </Button>
+                </View>
+            </View>
+		</ScreenContent>
+	);
+}

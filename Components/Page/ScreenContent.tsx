@@ -3,7 +3,7 @@ import ModalComponent from 'Components/UI/Modal';
 import SlideModalComponent from 'Components/UI/SideModal';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { Text, View, useColorScheme } from 'react-native';
+import { Text, View, Pressable } from 'react-native';
 import { initialWindowMetrics, SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 
@@ -29,16 +29,22 @@ export const ScreenContent: React.FC<ScreenContentProps> = ({ title, path, child
   return (
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <SafeAreaView className='h-[100%] w-[100%] bg-white dark:bg-gray-900'>
-        {path !== "App.tsx" && path !== "home.tsx" && (
+        {path !== "App.tsx" && path !== "home.tsx" && path !== "settings/index.tsx" && (
           <View className='w-full bg-primary-800 flex flex-row justify-between p-2 items-center '>
+            <Text className="text-3xl text-white font-bold text-center">{title}</Text>
             <Button onPress={() => router.back()} className='p-1 relative bg-transparent'>
               <MaterialIcons name="arrow-back" size={30} color="white" />
             </Button>
           </View>
-        )} 
-        {path === "logout.tsx" && (
+        )}
+        {path === "settings/index.tsx" && (
           <View className='w-full bg-primary-800 flex flex-row justify-between p-2 items-center '>
-            <Text className="text-3xl text-white font-bold text-center">{title}</Text>
+            <Button onPress={() => router.back()} className='p-1 relative bg-transparent'>
+              <MaterialIcons name="arrow-back" size={30} color="white" />
+            </Button>
+            <Pressable onPress={() => router.navigate('/home')} className='p-1 relative bg-transparent'>
+              <Text className="text-3xl text-white font-bold text-center">{title}</Text>
+            </Pressable>
             <Button onPress={handleLogoutModal} className='p-1 relative bg-transparent'>
               <MaterialIcons name="logout" size={30} color="white" />
             </Button>
@@ -54,9 +60,9 @@ export const ScreenContent: React.FC<ScreenContentProps> = ({ title, path, child
         )}
         {logoutModalVisible && (
           <ModalComponent visible={logoutModalVisible} onClose={() => setLogoutModalVisible(false)} title="Logout">
-            <Text>Deseja sair?</Text>
+            <Text className='text-black dark:text-white'>Deseja sair?</Text>
             <View className='flex-row gap-4 mt-4 justify-end'>
-              <Button onPress={() => setLogoutModalVisible(false)} variant="outline"><Text>Cancelar</Text></Button>
+              <Button onPress={() => setLogoutModalVisible(false)} variant="outline"><Text className='text-black dark:text-white'>Cancelar</Text></Button>
               <Button onPress={() => { setLogoutModalVisible(false); router.navigate('/'); }} variant="default"><Text className='text-white'>Sair</Text></Button>
             </View>
           </ModalComponent>)}
