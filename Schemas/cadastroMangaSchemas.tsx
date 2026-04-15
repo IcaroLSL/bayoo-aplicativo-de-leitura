@@ -13,6 +13,7 @@ export const cadastroMangaSchema = yup.object({
         })
         .required('Genre is required'),
     url: yup.string().url('Must be a valid URL').required('URL is required'),
+    image: yup.string().url('Must be a valid URL').required(),
     author: yup.string().min(3, 'Author must be at least 3 characters').max(100, 'Author cannot exceed 100 characters').required('Author is required'),
     status: yup.string().oneOf(['ongoing', 'completed', 'hiatus', undefined], 'Status must be one of: ongoing, completed, hiatus').required('Status is required'),
 })

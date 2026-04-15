@@ -1,147 +1,42 @@
-import * as yup from 'yup';
-import { cadastroMangaSchema } from 'Schemas/cadastroMangaSchemas';
-import { yupResolver } from '@hookform/resolvers/yup';
-import { TextField } from 'Components/UI/FormFields/TextField';
-import { SelectField } from 'Components/UI/FormFields/SelectField';
-import { TextApp } from 'Components/UI/Text';
-import { Button } from 'Components/UI/Button';
-import { ToastNotification } from 'Components/UI/ToastNotification';
-import { EmptyLine } from 'Components/UI/EmptyLine';
 import { ScreenContent } from 'Components/Page/ScreenContent';
-import { FieldErrors, useForm } from 'react-hook-form';
-import { useValidateManga } from 'Hooks/useValidateManga';
-import { useToastNotification } from 'Hooks/useToastNotification';
-import { View, Text } from 'react-native';
+import { router, type Href } from 'expo-router';
+import { Image, Text, View, StyleSheet, ScrollView, Pressable } from 'react-native';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 
-type MangaData = yup.InferType<typeof cadastroMangaSchema>;
+const styles = StyleSheet.create({
+  logo: {
+    width: 192,
+    height: 192,
+    marginBottom: 16,
+  },
+});
 
-export default function Manga() {
-    const allowMultipleGenres = true;
-    const genreOptions = [
-        { label: 'Action', value: 'action' },
-        { label: 'Adventure', value: 'adventure' },
-        { label: 'Comedy', value: 'comedy' },
-        { label: 'Drama', value: 'drama' },
-        { label: 'Fantasy', value: 'fantasy' },
-        { label: 'Horror', value: 'horror' },
-        { label: 'Mystery', value: 'mystery' },
-        { label: 'Romance', value: 'romance' },
-        { label: 'Sci-Fi', value: 'sci-fi' },
-        { label: 'Slice of Life', value: 'slice-of-life' },
-        { label: 'Sports', value: 'sports' },
-        { label: 'Supernatural', value: 'supernatural' },
-        { label: 'Thriller', value: 'thriller' },
-        { label: 'Historical', value: 'historical' },
-        { label: 'Mecha', value: 'mecha' },
-        { label: 'Psychological', value: 'psychological' },
-        { label: 'Seinen', value: 'seinen' },
-        { label: 'Shoujo', value: 'shoujo' },
-        { label: 'Shounen', value: 'shounen' },
-        { label: 'Superhero', value: 'superhero' },
-        { label: 'Tragedy', value: 'tragedy' },
-        { label: 'Yaoi', value: 'yaoi' },
-        { label: 'Yuri', value: 'yuri' },
-        { label: 'Isekai', value: 'isekai' },
-        { label: 'Harem', value: 'harem' },
-        { label: 'Gore', value: 'gore' },
-        { label: 'Ecchi', value: 'ecchi' },
-        { label: 'Hentai', value: 'hentai' },
-        { label: 'Martial Arts', value: 'martial-arts' },
-        { label: 'Music', value: 'music' },
-        { label: 'Parody', value: 'parody' },
-        { label: 'School Life', value: 'school-life' },
-        { label: 'Workplace', value: 'workplace' },
-        { label: 'Survival', value: 'survival' },
-        { label: 'Military', value: 'military' },
-        { label: 'Space', value: 'space' },
-        { label: 'Vampire', value: 'vampire' },
-        { label: 'Zombie', value: 'zombie' },
-        { label: 'Demon', value: 'demon' },
-        { label: 'Angel', value: 'angel' },
-        { label: 'Cyberpunk', value: 'cyberpunk' },
-        { label: 'Post-Apocalyptic', value: 'post-apocalyptic' },
-        { label: 'Steampunk', value: 'steampunk' },
-        { label: 'Historical Fantasy', value: 'historical-fantasy' },
-        { label: 'Dark Fantasy', value: 'dark-fantasy' },
-        { label: 'Urban Fantasy', value: 'urban-fantasy' },
-        { label: 'Comedy Fantasy', value: 'comedy-fantasy' },
-    ];
+export default function HomeManga() {
 
-    const { control, handleSubmit, watch } = useForm<MangaData>({
-        resolver: yupResolver(cadastroMangaSchema),
-        defaultValues: { name: '', genre: allowMultipleGenres ? [] : '', url: '', author: '', status: undefined },
-    });
-
-    const selectedGenre = watch('genre');
-    const selectedGenreValues = Array.isArray(selectedGenre)
-        ? selectedGenre
-        : typeof selectedGenre === 'string' && selectedGenre.length > 0
-            ? [selectedGenre]
-            : [];
-    const selectedGenreLabels = genreOptions
-        .filter((option) => selectedGenreValues.includes(option.value))
-        .map((option) => option.label)
-        .join(', ');
-
-    const { validateManga, loading } = useValidateManga();
-    const {
-        toast,
-        toastProgress,
-        toastOpacity,
-        toastTranslateY,
-        toastScale,
-        showToast,
-        hideToast,
-    } = useToastNotification();
-
-    const onSubmit = async (formData: MangaData) => {
-        const isValid = await validateManga(formData.name);
-        if (isValid) {
-            showToast('Manga created has been submitted!', 'success');
-        } else {
-            showToast('Invalid manga. Try again.', 'error');
-        }
-    };
-
-    const onInvalid = (formErrors: FieldErrors<MangaData>) => {
-        showToast('Please correct the highlighted fields.', 'error');
-        console.log('Form validation errors:', formErrors);
-    };
-
-	return (
-		<ScreenContent title='Manga' path='manga/index'>
-			<ToastNotification
-                toast={toast}
-                toastProgress={toastProgress}
-                toastOpacity={toastOpacity}
-                toastTranslateY={toastTranslateY}
-                toastScale={toastScale}
-                onClose={hideToast}
-            />
-			<TextApp className='text-2xl font-bold'>Cadastre seu manga</TextApp>
-            <View className='gap-4 flex items-center w-full'>
-              <EmptyLine size='small' />
-	    		<TextField<MangaData> control={control}	name='name'	placeholder='Enter manga name'	/>
-                <TextField<MangaData> control={control} name='url' placeholder='Enter manga URL' />
-                <TextField<MangaData> control={control} name='author' placeholder='Enter author name' />
-                <SelectField<MangaData> control={control} name='status' placeholder='Select status' multiple={false} options={[
-                    { label: 'Ongoing', value: 'ongoing' }, 
-                    { label: 'Completed', value: 'completed' }, 
-                    { label: 'Hiatus', value: 'hiatus' }
-                ]} />
-                <SelectField<MangaData> control={control} name='genre' placeholder='Select genre' multiple={allowMultipleGenres} options={genreOptions} />
-                <Text className='w-full text-gray-600 dark:text-gray-400'>
-                    {selectedGenreLabels ? `Selecionado: ${selectedGenreLabels}` : 'Nenhum gênero selecionado'}
-                </Text>
-
-                <View className='w-full'>
-                    <Button className='w-full' onPress={handleSubmit(onSubmit, onInvalid)} variant="default" disabled={loading}>
-                        <TextApp className='text-white font-bold'>
-                            {loading ? 'Sending...' : 'Submit'}
-                        </TextApp>
-                    </Button>
+  return (
+    <ScreenContent title='Bayoo' path="manga.tsx">
+      <View className='flex-1 w-full gap-4'>
+        <View className="flex items-center justify-self-start w-full flex-row gap-4">
+            <Pressable onPress={() => router.push('/manga/cadastro-manga')} className='w-[8em] h-[3em] bg-dark-blue-500 active:bg-dark-blue-600 active:opacity-75 rounded-lg flex items-center justify-center'>
+                <View className='flex-row items-center'>
+                   <MaterialCommunityIcons name='book-plus' size={15} color="white" />
+                    <Text className='text-white text-sm font-bold ml-2'>Add Manga</Text>
                 </View>
+            </Pressable>
+        </View>
+        <ScrollView className='flex-1'>
+            <View className='flex-row flex-wrap justify-center gap-3'>
+                <Image className='w-[10em] h-[14em] object-cover rounded-md' source={{ uri: 'https://preview.redd.it/100th-regression-of-max-level-player-who-is-the-main-love-v0-n3o016ly9rxb1.jpg?width=640&crop=smart&auto=webp&s=887277e113760e52427165d723c8e656ba6d2a70' }} />
+                <Image className='w-[10em] h-[14em] object-cover rounded-md' source={{ uri: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRHaQJoPV5R_ZDGYPiUJ-A32xdeIrBPaa6NMsny7J8lpoj4XJnO' }} />
+                <Image className='w-[10em] h-[14em] object-cover rounded-md' source={{ uri: 'https://preview.redd.it/im-the-max-level-newbie-i-havent-seen-this-manhwa-talked-v0-2oi9wee6xo8d1.jpeg?auto=webp&s=4af9687ba8e32354e2f5f3c54a259d44ebac8b7c' }} />
+                <Image className='w-[10em] h-[14em] object-cover rounded-md' source={{ uri: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTxjv5T6Um6Wj9btn0FCcfSKB4U6w8gUCJxoQ&s' }} />
+                <Image className='w-[10em] h-[14em] object-cover rounded-md' source={{ uri: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ3lzwqNgF1CjHgtvMneWUjpM8Tp6VFvUYNgA&s' }} />
+                <Image className='w-[10em] h-[14em] object-cover rounded-md' source={{ uri: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRNsYZd-_LLhLOijomtHslahOG_0_KRBeGw4Q&s' }} />
+                <Image className='w-[10em] h-[14em] object-cover rounded-md' source={{ uri: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ3lzwqNgF1CjHgtvMneWUjpM8Tp6VFvUYNgA&s' }} />
+                
             </View>
-		</ScreenContent>
-	);
+        </ScrollView>
+      </View>
+    </ScreenContent>
+  );
 }
