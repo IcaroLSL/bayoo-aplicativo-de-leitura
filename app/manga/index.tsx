@@ -32,7 +32,7 @@ export default function Manga() {
 
     const { control, handleSubmit, watch } = useForm<MangaData>({
         resolver: yupResolver(cadastroMangaSchema),
-        defaultValues: { name: '', genre: allowMultipleGenres ? [] : '', url: '', author: '' },
+        defaultValues: { name: '', genre: allowMultipleGenres ? [] : '', url: '', author: '', status: undefined },
     });
 
     const selectedGenre = watch('genre');
@@ -87,6 +87,11 @@ export default function Manga() {
 	    		<TextField<MangaData> control={control}	name='name'	placeholder='Enter manga name'	/>
                 <TextField<MangaData> control={control} name='url' placeholder='Enter manga URL' />
                 <TextField<MangaData> control={control} name='author' placeholder='Enter author name' />
+                <SelectField<MangaData> control={control} name='status' placeholder='Select status' multiple={false} options={[
+                    { label: 'Ongoing', value: 'ongoing' }, 
+                    { label: 'Completed', value: 'completed' }, 
+                    { label: 'Hiatus', value: 'hiatus' }
+                ]} />
                 <SelectField<MangaData> control={control} name='genre' placeholder='Select genre' multiple={allowMultipleGenres} options={genreOptions} />
                 <Text className='w-full text-gray-600 dark:text-gray-400'>
                     {selectedGenreLabels ? `Selecionado: ${selectedGenreLabels}` : 'Nenhum gênero selecionado'}

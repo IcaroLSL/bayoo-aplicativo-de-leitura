@@ -47,10 +47,14 @@ export function SelectField<T extends FieldValues>({
               className={`border min-w-full max-w-full py-4 px-4 rounded-md flex-row items-center justify-between ${error ? 'border-red-500' : 'border-gray-300'}`}
               onPress={() => setIsOpen(true)}
             >
-              <Text className={`${selectedText ? 'text-black dark:text-white' : 'text-gray-400 dark:text-gray-400'}`}>
+              <Text
+                className={`flex-1 mr-2 ${selectedText ? 'text-black dark:text-white' : 'text-gray-400 dark:text-gray-400'}`}
+                numberOfLines={1}
+                ellipsizeMode="tail"
+              >
                 {selectedText || placeholder}
               </Text>
-              <MaterialIcons name="keyboard-arrow-down" size={24} color="gray" />
+              <MaterialIcons name="keyboard-arrow-down" size={24} color="gray" style={{ flexShrink: 0 }} />
             </Pressable>
 
             {error && <Text className="text-red-500">{error.message}</Text>}
