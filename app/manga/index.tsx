@@ -5,11 +5,12 @@ import { TextField } from 'Components/UI/FormFields/TextField';
 import { SelectField } from 'Components/UI/FormFields/SelectField';
 import { TextApp } from 'Components/UI/Text';
 import { Button } from 'Components/UI/Button';
+import { ToastNotification } from 'Components/UI/ToastNotification';
 import { EmptyLine } from 'Components/UI/EmptyLine';
 import { ScreenContent } from 'Components/Page/ScreenContent';
-import { useForm } from 'react-hook-form';
+import { FieldErrors, useForm } from 'react-hook-form';
 import { useValidateManga } from 'Hooks/useValidateManga';
-import { useState } from 'react';
+import { useToastNotification } from 'Hooks/useToastNotification';
 import { View, Text } from 'react-native';
 
 type MangaData = yup.InferType<typeof cadastroMangaSchema>;
@@ -29,7 +30,7 @@ export default function Manga() {
         { label: 'Slice of Life', value: 'slice-of-life' },
     ];
 
-    const { control, handleSubmit, watch, formState: { errors } } = useForm<MangaData>({
+    const { control, handleSubmit, watch } = useForm<MangaData>({
         resolver: yupResolver(cadastroMangaSchema),
         defaultValues: { name: '', genre: allowMultipleGenres ? [] : '', url: '', author: '' },
     });
@@ -46,20 +47,40 @@ export default function Manga() {
         .join(', ');
 
     const { validateManga, loading } = useValidateManga();
-    const [errorMessage, setErrorMessage] = useState('');
+    const {
+        toast,
+        toastProgress,
+        toastOpacity,
+        toastTranslateY,
+        toastScale,
+        showToast,
+        hideToast,
+    } = useToastNotification();
+
     const onSubmit = async (formData: MangaData) => {
         const isValid = await validateManga(formData.name);
         if (isValid) {
-            <TextApp className='text-green-500'>Manga created has been submitted!</TextApp>
+            showToast('Manga created has been submitted!', 'success');
         } else {
-            setErrorMessage('Invalid manga. try again.');
-            console.log('Validation failed for manga:', formData.name);
-            console.log('Validation errors:', errors);
+            showToast('Invalid manga. Try again.', 'error');
         }
+    };
+
+    const onInvalid = (formErrors: FieldErrors<MangaData>) => {
+        showToast('Please correct the highlighted fields.', 'error');
+        console.log('Form validation errors:', formErrors);
     };
 
 	return (
 		<ScreenContent title='Manga' path='manga/index'>
+			<ToastNotification
+                toast={toast}
+                toastProgress={toastProgress}
+                toastOpacity={toastOpacity}
+                toastTranslateY={toastTranslateY}
+                toastScale={toastScale}
+                onClose={hideToast}
+            />
 			<TextApp className='text-2xl font-bold'>Cadastre seu manga</TextApp>
             <View className='gap-4 flex items-center w-full'>
               <EmptyLine size='small' />
@@ -67,14 +88,12 @@ export default function Manga() {
                 <TextField<MangaData> control={control} name='url' placeholder='Enter manga URL' />
                 <TextField<MangaData> control={control} name='author' placeholder='Enter author name' />
                 <SelectField<MangaData> control={control} name='genre' placeholder='Select genre' multiple={allowMultipleGenres} options={genreOptions} />
-                {/* <Text className='w-full text-gray-600 dark:text-gray-400'>
+                <Text className='w-full text-gray-600 dark:text-gray-400'>
                     {selectedGenreLabels ? `Selecionado: ${selectedGenreLabels}` : 'Nenhum gênero selecionado'}
-                </Text> */}
-            
-                { errorMessage && (<TextApp className='text-red-500'>{errorMessage}</TextApp>) }
+                </Text>
 
                 <View className='w-full'>
-                    <Button className='w-full' onPress={handleSubmit(onSubmit)} variant="default" disabled={loading}>
+                    <Button className='w-full' onPress={handleSubmit(onSubmit, onInvalid)} variant="default" disabled={loading}>
                         <TextApp className='text-white font-bold'>
                             {loading ? 'Sending...' : 'Submit'}
                         </TextApp>
