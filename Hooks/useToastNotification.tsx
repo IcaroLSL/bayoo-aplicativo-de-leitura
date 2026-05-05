@@ -10,7 +10,7 @@ interface ToastState {
 
 interface UseToastNotificationResult {
   toast: ToastState | null;
-  toastProgress: number;
+  toastProgress: Animated.Value;
   toastOpacity: Animated.Value;
   toastTranslateY: Animated.Value;
   toastScale: Animated.Value;
@@ -18,21 +18,32 @@ interface UseToastNotificationResult {
   hideToast: () => void;
 }
 
+const TOAST_DURATION = 5000;
+
 export function useToastNotification(): UseToastNotificationResult {
   const [toast, setToast] = useState<ToastState | null>(null);
-  const [toastProgress, setToastProgress] = useState(100);
 
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const progressIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const toastOpacity = useRef(new Animated.Value(0)).current;
   const toastTranslateY = useRef(new Animated.Value(-14)).current;
   const toastScale = useRef(new Animated.Value(0.98)).current;
 
+  // Progress bar is now an Animated.Value — no more setInterval / re-renders
+  const toastProgress = useRef(new Animated.Value(1)).current;
+
+  const stopAllAnimations = () => {
+    toastOpacity.stopAnimation();
+    toastTranslateY.stopAnimation();
+    toastScale.stopAnimation();
+    toastProgress.stopAnimation();
+  };
+
   const animateToastIn = () => {
     toastOpacity.setValue(0);
     toastTranslateY.setValue(-14);
     toastScale.setValue(0.98);
+    toastProgress.setValue(1);
 
     Animated.parallel([
       Animated.timing(toastOpacity, {
@@ -51,9 +62,18 @@ export function useToastNotification(): UseToastNotificationResult {
         useNativeDriver: true,
       }),
     ]).start();
+
+    // Progress bar drains over the full toast duration
+    Animated.timing(toastProgress, {
+      toValue: 0,
+      duration: TOAST_DURATION,
+      useNativeDriver: false, // width interpolation requires JS driver
+    }).start();
   };
 
   const animateToastOut = (onEnd?: () => void) => {
+    toastProgress.stopAnimation();
+
     Animated.parallel([
       Animated.timing(toastOpacity, {
         toValue: 0,
@@ -81,60 +101,35 @@ export function useToastNotification(): UseToastNotificationResult {
       timeoutRef.current = null;
     }
 
-    if (progressIntervalRef.current) {
-      clearInterval(progressIntervalRef.current);
-      progressIntervalRef.current = null;
-    }
-
     animateToastOut(() => setToast(null));
   };
 
   const showToast = (message: string, type: ToastType) => {
+    // Clear any pending auto-dismiss
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
     }
+
+    // Stop in-flight animations before restarting (avoids flash on rapid calls)
+    stopAllAnimations();
 
     setToast({ message, type });
-    setToastProgress(100);
 
-    if (progressIntervalRef.current) {
-      clearInterval(progressIntervalRef.current);
-    }
-
-    const duration = 5000;
-    const startedAt = Date.now();
-
-    progressIntervalRef.current = setInterval(() => {
-      const elapsed = Date.now() - startedAt;
-      const nextProgress = Math.max(0, 100 - (elapsed / duration) * 100);
-      setToastProgress(nextProgress);
-
-      if (elapsed >= duration && progressIntervalRef.current) {
-        clearInterval(progressIntervalRef.current);
-        progressIntervalRef.current = null;
-      }
-    }, 50);
+    // Kick off the animation immediately — no useEffect round-trip
+    animateToastIn();
 
     timeoutRef.current = setTimeout(() => {
       hideToast();
       timeoutRef.current = null;
-    }, duration);
+    }, TOAST_DURATION);
   };
 
-  useEffect(() => {
-    if (toast) {
-      animateToastIn();
-    }
-  }, [toast]);
-
+  // Cleanup on unmount
   useEffect(() => {
     return () => {
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
-      }
-
-      if (progressIntervalRef.current) {
-        clearInterval(progressIntervalRef.current);
       }
     };
   }, []);

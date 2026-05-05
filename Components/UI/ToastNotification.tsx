@@ -4,7 +4,7 @@ import { Animated, Pressable, Text, View } from 'react-native';
 
 interface ToastNotificationProps {
   toast: { message: string; type: ToastType } | null;
-  toastProgress: number;
+  toastProgress: Animated.Value;
   toastOpacity: Animated.Value;
   toastTranslateY: Animated.Value;
   toastScale: Animated.Value;
@@ -22,6 +22,11 @@ export function ToastNotification({
   if (!toast) {
     return null;
   }
+
+  const progressWidth = toastProgress.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0%', '100%'],
+  });
 
   return (
     <Animated.View
@@ -51,9 +56,10 @@ export function ToastNotification({
           </Pressable>
         </View>
         <View className='h-1 w-full bg-gray-200 dark:bg-gray-700'>
-          <View
-            className={`h-1 ${toast.type === 'success' ? 'bg-primary-500' : 'bg-primary-500'}`}
-            style={{ width: `${toastProgress}%` }}
+          {/* Animated.View eliminates JS-driven re-renders every 50ms */}
+          <Animated.View
+            className={`h-1 ${toast.type === 'success' ? 'bg-green-500' : 'bg-red-500'}`}
+            style={{ width: progressWidth }}
           />
         </View>
       </View>

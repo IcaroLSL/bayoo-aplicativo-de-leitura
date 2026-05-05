@@ -11,9 +11,11 @@ import { ScreenContent } from 'Components/Page/ScreenContent';
 import { FieldErrors, useForm } from 'react-hook-form';
 import { useValidateManga } from 'Hooks/useValidateManga';
 import { useToastNotification } from 'Hooks/useToastNotification';
-import { View, Text } from 'react-native';
+import { View, Text, ScrollView } from 'react-native';
 
-type MangaData = yup.InferType<typeof cadastroMangaSchema>;
+type MangaData = Omit<yup.InferType<typeof cadastroMangaSchema>, 'image'> & {
+    image: string | undefined;
+};
 
 export default function Manga() {
     const allowMultipleGenres = true;
@@ -68,7 +70,7 @@ export default function Manga() {
     ];
 
     const { control, handleSubmit, watch } = useForm<MangaData>({
-        resolver: yupResolver(cadastroMangaSchema),
+        resolver: yupResolver(cadastroMangaSchema, undefined, { raw: true }),
         defaultValues: { name: '', genre: allowMultipleGenres ? [] : '', url: '', author: '', status: undefined, image: '' },
     });
 
@@ -119,65 +121,67 @@ export default function Manga() {
                 onClose={hideToast}
             />
 			<TextApp className='text-2xl font-bold'>Register your manga</TextApp>
-            <View className='gap-4 flex items-center w-full'>
-              <EmptyLine size='small' />
-                <View className='w-full'>
-                    <View className='flex-row items-center gap-1'>
-                        <TextApp className='font-bold '>Name: </TextApp>
-                        <TextApp className='font-bold text-red-600'>*</TextApp>
+            <ScrollView className='flex-1 w-full' showsVerticalScrollIndicator={false} >
+                <View className='gap-4 flex items-center w-full'>
+                  <EmptyLine size='small' />
+                    <View className='w-full'>
+                        <View className='flex-row items-center gap-1'>
+                            <TextApp className='font-bold '>Name: </TextApp>
+                            <TextApp className='font-bold text-red-600'>*</TextApp>
+                        </View>
+    	    		    <TextField<MangaData> control={control}	name='name'	placeholder='Enter manga name'	/>
                     </View>
-	    		    <TextField<MangaData> control={control}	name='name'	placeholder='Enter manga name'	/>
-                </View>
-                <View className='w-full'>
-                    <View className='flex-row items-center gap-1'>
-                        <TextApp className='font-bold'>URL:</TextApp>
-                        <TextApp className='font-bold text-red-600'>*</TextApp>
+                    <View className='w-full'>
+                        <View className='flex-row items-center gap-1'>
+                            <TextApp className='font-bold'>URL:</TextApp>
+                            <TextApp className='font-bold text-red-600'>*</TextApp>
+                        </View>
+                        <TextField<MangaData> control={control} name='url' placeholder='Enter manga URL' />
                     </View>
-                    <TextField<MangaData> control={control} name='url' placeholder='Enter manga URL' />
-                </View>
-                <View className='w-full'>
-                    <View className='flex-row items-center gap-1'>
-                        <TextApp className='font-bold'>Author:</TextApp>
-                        <TextApp className='font-bold text-red-600'>*</TextApp>
+                    <View className='w-full'>
+                        <View className='flex-row items-center gap-1'>
+                            <TextApp className='font-bold'>Author:</TextApp>
+                            <TextApp className='font-bold text-red-600'>*</TextApp>
+                        </View>
+                        <TextField<MangaData> control={control} name='author' placeholder='Enter author name' />
                     </View>
-                    <TextField<MangaData> control={control} name='author' placeholder='Enter author name' />
-                </View>
-                <View className='w-full'>
-                    <View className='flex-row items-center gap-1'>
-                        <TextApp className='font-bold'>Image:</TextApp>
+                    <View className='w-full'>
+                        <View className='flex-row items-center gap-1'>
+                            <TextApp className='font-bold'>Image:</TextApp>
+                        </View>
+                        <TextField<MangaData> control={control} name='image' placeholder='Enter image URL' />
                     </View>
-                    <TextField<MangaData> control={control} name='image' placeholder='Enter image URL' />
-                </View>
-                <View className='w-full'>
-                    <View className='flex-row items-center gap-1'>
-                        <TextApp className='font-bold'>Status:</TextApp>
-                        <TextApp className='font-bold text-red-600'>*</TextApp>
+                    <View className='w-full'>
+                        <View className='flex-row items-center gap-1'>
+                            <TextApp className='font-bold'>Status:</TextApp>
+                            <TextApp className='font-bold text-red-600'>*</TextApp>
+                        </View>
+                        <SelectField<MangaData> control={control} name='status' placeholder='Select status' multiple={false} options={[
+                            { label: 'Ongoing', value: 'ongoing' }, 
+                            { label: 'Completed', value: 'completed' }, 
+                            { label: 'Hiatus', value: 'hiatus' }
+                        ]} />
                     </View>
-                    <SelectField<MangaData> control={control} name='status' placeholder='Select status' multiple={false} options={[
-                        { label: 'Ongoing', value: 'ongoing' }, 
-                        { label: 'Completed', value: 'completed' }, 
-                        { label: 'Hiatus', value: 'hiatus' }
-                    ]} />
-                </View>
-                <View className='w-full'>
-                    <View className='flex-row items-center gap-1'>
-                        <TextApp className='font-bold'>Genre:</TextApp>
-                        <TextApp className='font-bold text-red-600'>*</TextApp>
+                    <View className='w-full'>
+                        <View className='flex-row items-center gap-1'>
+                            <TextApp className='font-bold'>Genre:</TextApp>
+                            <TextApp className='font-bold text-red-600'>*</TextApp>
+                        </View>
+                        <SelectField<MangaData> control={control} name='genre' placeholder='Select genre' multiple={allowMultipleGenres} options={genreOptions} />
                     </View>
-                    <SelectField<MangaData> control={control} name='genre' placeholder='Select genre' multiple={allowMultipleGenres} options={genreOptions} />
-                </View>
-                    <Text className='w-full text-gray-600 dark:text-gray-400'>
-                        {selectedGenreLabels ? `Selecionado: ${selectedGenreLabels}` : 'No genre selected'}
-                    </Text>
+                        <Text className='w-full text-gray-600 dark:text-gray-400'>
+                            {selectedGenreLabels ? `Selecionado: ${selectedGenreLabels}` : 'No genre selected'}
+                        </Text>
 
-                <View className='w-full'>
-                    <Button className='w-full' onPress={handleSubmit(onSubmit, onInvalid)} variant="default" disabled={loading}>
-                        <TextApp className='text-white font-bold'>
-                            {loading ? 'Sending...' : 'Submit'}
-                        </TextApp>
-                    </Button>
+                    <View className='w-full'>
+                        <Button className='w-full' onPress={handleSubmit(onSubmit, onInvalid)} variant="default" disabled={loading}>
+                            <TextApp className='text-white font-bold'>
+                                {loading ? 'Sending...' : 'Submit'}
+                            </TextApp>
+                        </Button>
+                    </View>
                 </View>
-            </View>
-		</ScreenContent>
+            </ScrollView>
+        </ScreenContent>
 	);
 }

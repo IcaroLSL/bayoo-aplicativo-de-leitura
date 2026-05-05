@@ -11,6 +11,7 @@ import { useRouter } from 'expo-router';
 import { useValidateLogin } from 'Hooks/useValidateLogin';
 import { Button } from 'Components/UI/Button';
 import { TextApp } from 'Components/UI/Text';
+import { EmptyLine } from 'Components/UI/EmptyLine';
 
 type LoginData = yup.InferType<typeof loginSchema>;
 
@@ -37,13 +38,13 @@ export default function Login() {
   const imageSource = colorScheme === 'dark' ? require('../Assets/bayoo-dark.png') : require('../Assets/bayoo-light.png');
   return (
     <ScreenContent title="Login" path="App.tsx">
-      <View className='gap-4 flex items-center w-full'>
-        <TextApp className='text-3xl font-bold'>Bem-vindo de volta!</TextApp>
-        <TextApp className='text-gray-600 dark:text-gray-400'>Faça login para continuar</TextApp>
-      </View>
-      <ScrollView className='gap-4 flex items-center w-full'>
-        <Image source={imageSource} className='w-48 h-48 mb-4' />
-        
+        <View className='gap-4 flex items-center w-full'>
+          <TextApp className='text-3xl font-bold'>Bem-vindo de volta!</TextApp>
+          <TextApp className='text-gray-600 dark:text-gray-400'>Faça login para continuar</TextApp>
+        </View>
+
+        <Image source={imageSource} className='w-48 h-48 mb-4 items-center' />
+
         <View>
           <TextApp className='font-bold '>Username: </TextApp>
           <TextField<LoginData> control={control} name="username" placeholder="Write your username" />
@@ -54,6 +55,8 @@ export default function Login() {
           <PasswordField<LoginData> control={control} name="password" placeholder="Write your password" />
         </View>
 
+        <EmptyLine size='small' />
+
         { errorMessage && (<TextApp className='text-red-500'>{errorMessage}</TextApp>) }
 
         <View className='w-full'>
@@ -63,7 +66,6 @@ export default function Login() {
             </TextApp>
           </Button>
         </View>
-
         <View className='flex flex-row gap-1 items-center'>
           <Switch
             trackColor={{ false: "#767577", true: "#0ea5e9" }}
@@ -77,7 +79,6 @@ export default function Login() {
         <View>
           <TextApp>Forgot username or password? </TextApp>
         </View>
-      </ScrollView>
     </ScreenContent>
   );
 }
