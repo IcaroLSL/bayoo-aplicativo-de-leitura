@@ -121,19 +121,54 @@ export default function Manga() {
 			<TextApp className='text-2xl font-bold'>Register your manga</TextApp>
             <View className='gap-4 flex items-center w-full'>
               <EmptyLine size='small' />
-	    		<TextField<MangaData> control={control}	name='name'	placeholder='Enter manga name'	/>
-                <TextField<MangaData> control={control} name='url' placeholder='Enter manga URL' />
-                <TextField<MangaData> control={control} name='author' placeholder='Enter author name' />
-                <TextField<MangaData> control={control} name='image' placeholder='Enter image URL' />
-                <SelectField<MangaData> control={control} name='status' placeholder='Select status' multiple={false} options={[
-                    { label: 'Ongoing', value: 'ongoing' }, 
-                    { label: 'Completed', value: 'completed' }, 
-                    { label: 'Hiatus', value: 'hiatus' }
-                ]} />
-                <SelectField<MangaData> control={control} name='genre' placeholder='Select genre' multiple={allowMultipleGenres} options={genreOptions} />
-                <Text className='w-full text-gray-600 dark:text-gray-400'>
-                    {selectedGenreLabels ? `Selecionado: ${selectedGenreLabels}` : 'No genre selected'}
-                </Text>
+                <View className='w-full'>
+                    <View className='flex-row items-center gap-1'>
+                        <TextApp className='font-bold '>Name: </TextApp>
+                        <TextApp className='font-bold text-red-600'>*</TextApp>
+                    </View>
+	    		    <TextField<MangaData> control={control}	name='name'	placeholder='Enter manga name'	/>
+                </View>
+                <View className='w-full'>
+                    <View className='flex-row items-center gap-1'>
+                        <TextApp className='font-bold'>URL:</TextApp>
+                        <TextApp className='font-bold text-red-600'>*</TextApp>
+                    </View>
+                    <TextField<MangaData> control={control} name='url' placeholder='Enter manga URL' />
+                </View>
+                <View className='w-full'>
+                    <View className='flex-row items-center gap-1'>
+                        <TextApp className='font-bold'>Author:</TextApp>
+                        <TextApp className='font-bold text-red-600'>*</TextApp>
+                    </View>
+                    <TextField<MangaData> control={control} name='author' placeholder='Enter author name' />
+                </View>
+                <View className='w-full'>
+                    <View className='flex-row items-center gap-1'>
+                        <TextApp className='font-bold'>Image:</TextApp>
+                    </View>
+                    <TextField<MangaData> control={control} name='image' placeholder='Enter image URL' />
+                </View>
+                <View className='w-full'>
+                    <View className='flex-row items-center gap-1'>
+                        <TextApp className='font-bold'>Status:</TextApp>
+                        <TextApp className='font-bold text-red-600'>*</TextApp>
+                    </View>
+                    <SelectField<MangaData> control={control} name='status' placeholder='Select status' multiple={false} options={[
+                        { label: 'Ongoing', value: 'ongoing' }, 
+                        { label: 'Completed', value: 'completed' }, 
+                        { label: 'Hiatus', value: 'hiatus' }
+                    ]} />
+                </View>
+                <View className='w-full'>
+                    <View className='flex-row items-center gap-1'>
+                        <TextApp className='font-bold'>Genre:</TextApp>
+                        <TextApp className='font-bold text-red-600'>*</TextApp>
+                    </View>
+                    <SelectField<MangaData> control={control} name='genre' placeholder='Select genre' multiple={allowMultipleGenres} options={genreOptions} />
+                </View>
+                    <Text className='w-full text-gray-600 dark:text-gray-400'>
+                        {selectedGenreLabels ? `Selecionado: ${selectedGenreLabels}` : 'No genre selected'}
+                    </Text>
 
                 <View className='w-full'>
                     <Button className='w-full' onPress={handleSubmit(onSubmit, onInvalid)} variant="default" disabled={loading}>

@@ -32,8 +32,7 @@ export default function HomeManga() {
                 <Image className='w-[10em] h-[14em] object-cover rounded-md' source={{ uri: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTxjv5T6Um6Wj9btn0FCcfSKB4U6w8gUCJxoQ&s' }} />
                 <Image className='w-[10em] h-[14em] object-cover rounded-md' source={{ uri: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ3lzwqNgF1CjHgtvMneWUjpM8Tp6VFvUYNgA&s' }} />
                 <Image className='w-[10em] h-[14em] object-cover rounded-md' source={{ uri: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRNsYZd-_LLhLOijomtHslahOG_0_KRBeGw4Q&s' }} />
-                <Image className='w-[10em] h-[14em] object-cover rounded-md' source={{ uri: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ3lzwqNgF1CjHgtvMneWUjpM8Tp6VFvUYNgA&s' }} />
-                
+
             </View>
         </ScrollView>
       </View>
