@@ -26,8 +26,9 @@ export default function Login() {
   const [errorMessage, setErrorMessage] = useState('');
 
   const onSubmit = async (formData: LoginData) => {
-    const isValid = await validateLogin(formData.username, formData.password);
-    if (isValid) {
+    const result = await validateLogin(formData.username, formData.password);
+    if (result.sucess) {
+      setErrorMessage('');
       router.navigate('/home');
     } else {
       setErrorMessage('Usuário ou senha inválidos. Tente novamente.');
@@ -57,7 +58,11 @@ export default function Login() {
 
         <EmptyLine size='small' />
 
-        { errorMessage && (<TextApp className='text-red-500'>{errorMessage}</TextApp>) }
+        {errorMessage && (
+          <TextApp className='text-red-500'>
+            {errorMessage}
+          </TextApp>
+        )}
 
         <View className='w-full'>
           <Button className='w-full' onPress={handleSubmit(onSubmit)} variant="default" disabled={loading}>
