@@ -25,7 +25,7 @@ export function useGetNotifications(): UseNotificationsResult {
   const GetNotifications = useCallback(async (id: string): Promise<UseNotificationsResult> => {
     setLoading(true);
     try {
-      const url = 'https://work-york-eclipse-survivors.trycloudflare.com'
+      const url = 'https://vital-recreational-striking-antiques.trycloudflare.com'
       const res = await axios.get(`${url}/v1/notifications?id=${id}`);
       if (res.status === 200) {
         const data = res.data as { notifications?: Notification[] };

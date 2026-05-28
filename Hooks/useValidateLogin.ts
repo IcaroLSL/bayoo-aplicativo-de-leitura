@@ -17,7 +17,7 @@ export function useValidateLogin(): UseValidateLoginResult {
   const validateLogin = async (username: string, password: string): Promise<LoginResponse> => {
     setLoading(true);
     try {
-    const url = 'https://work-york-eclipse-survivors.trycloudflare.com'
+    const url = 'https://vital-recreational-striking-antiques.trycloudflare.com'
     const res = await axios.get(`${url}/v1/login?username=${username}&password=${password}`)
       if (res.status === 200) {
         res.data.sucess = true;
