@@ -9,8 +9,9 @@ import { ToastNotification } from 'Components/UI/ToastNotification';
 import { EmptyLine } from 'Components/UI/EmptyLine';
 import { ScreenContent } from 'Components/Page/ScreenContent';
 import { FieldErrors, useForm } from 'react-hook-form';
-import { useValidateManga } from 'Hooks/useValidateManga';
+import { useCreateManga } from 'Hooks/useCreateManga';
 import { useToastNotification } from 'Hooks/useToastNotification';
+import { CreateMangaRequest } from 'interface/manga';
 import { View, Text, ScrollView } from 'react-native';
 
 type MangaData = Omit<yup.InferType<typeof cadastroMangaSchema>, 'image'> & {
@@ -85,7 +86,7 @@ export default function Manga() {
         .map((option) => option.label)
         .join(', ');
 
-    const { validateManga, loading } = useValidateManga();
+    const { createManga, loading } = useCreateManga();
     const {
         toast,
         toastProgress,
@@ -97,12 +98,28 @@ export default function Manga() {
     } = useToastNotification();
 
     const onSubmit = async (formData: MangaData) => {
-        const isValid = await validateManga(formData.name);
-        if (isValid) {
-            showToast('Manga created has been submitted!', 'success');
-        } else {
-            showToast('Invalid manga. Try again.', 'error');
+        const genreValues = Array.isArray(formData.genre)
+            ? formData.genre
+            : formData.genre
+                ? [formData.genre]
+                : [];
+
+        const payload: CreateMangaRequest = {
+            name: formData.name,
+            url: formData.url,
+            author: formData.author,
+            status: formData.status ?? '',
+            image: formData.image?.trim() || undefined,
+            genre: genreValues,
+        };
+
+        const result = await createManga(payload);
+        if (result.success) {
+            showToast('Manga created successfully!', 'success');
+            return;
         }
+
+        showToast(result.error ?? 'Failed to create manga.', 'error');
     };
 
     const onInvalid = (formErrors: FieldErrors<MangaData>) => {

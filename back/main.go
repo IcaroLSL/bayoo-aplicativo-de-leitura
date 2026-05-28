@@ -22,6 +22,25 @@ type LoginResponse struct {
 	Name string `bson:"name" json:"name"`
 }
 
+type Manga struct {
+	ID     primitive.ObjectID `bson:"_id,omitempty" json:"id"`
+	Name   string             `bson:"name" json:"name"`
+	Url    string             `bson:"url" json:"url"`
+	Author string             `bson:"author" json:"author"`
+	Image  string             `bson:"image" json:"image"`
+	Status string             `bson:"status" json:"status"`
+	Genre  []string           `bson:"genre" json:"genre"`
+}
+
+type CreateMangaRequest struct {
+	Name     string `json:"name"`
+	Url      string `json:"url"`
+	Author   string `json:"author"`
+	Image    string `json:"image"`
+	Status   string `json:"status"`
+	Genre []string `json:"genre"`
+}
+
 type Notification struct {
 	ID        primitive.ObjectID `bson:"_id,omitempty" json:"id"`
 	UserID    string             `bson:"userId" json:"userId"`
@@ -48,8 +67,9 @@ type UpdateNotificationRequest struct {
 }
 
 type Server struct {
-	coll     *mongo.Collection
-	userColl *mongo.Collection
+	notifyColl *mongo.Collection
+	userColl   *mongo.Collection
+	mangaColl  *mongo.Collection
 }
 
 func main() {
@@ -66,8 +86,9 @@ func main() {
 	}
 
 	server := &Server{
-		coll:     client.Database(dbName).Collection("notifications"),
+		notifyColl:     client.Database(dbName).Collection("notifications"),
 		userColl: client.Database(dbName).Collection("users"),
+		mangaColl: client.Database(dbName).Collection("mangas"),
 	}
 
 	r := chi.NewRouter()
@@ -85,6 +106,8 @@ func main() {
 	r.Post("/v1/notifications", server.createNotification)
 	r.Patch("/v1/notifications/{id}", server.updateNotification)
 	r.Delete("/v1/notifications/{id}", server.deleteNotification)
+
+	r.Post("/v1/manga", server.createManga)
 
 	log.Printf("listening on :%s", port)
 	if err := http.ListenAndServe(":"+port, r); err != nil {
@@ -141,7 +164,7 @@ func (s *Server) listNotifications(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
 
-	cur, err := s.coll.Find(ctx, bson.M{"userId": userID}, options.Find().SetSort(bson.M{"timestamp": -1}))
+	cur, err := s.notifyColl.Find(ctx, bson.M{"userId": userID}, options.Find().SetSort(bson.M{"timestamp": -1}))
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to fetch notifications"})
 		return
@@ -185,7 +208,7 @@ func (s *Server) createNotification(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
 
-	result, err := s.coll.InsertOne(ctx, n)
+	result, err := s.notifyColl.InsertOne(ctx, n)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to create notification"})
 		return
@@ -196,6 +219,42 @@ func (s *Server) createNotification(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(w, http.StatusCreated, n)
+}
+
+func (s *Server) createManga(w http.ResponseWriter, r *http.Request) {
+	var req CreateMangaRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid json"})
+		return
+	}
+	if req.Name == "" || req.Url == "" || req.Author == "" || req.Status == "" || req.Genre == nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "name, url, author, status, genre are required"})
+		return
+	}
+
+	m := Manga{
+		Name:    req.Name,
+		Url:     req.Url,
+		Author:  req.Author,
+		Status:  req.Status,
+		Image:   req.Image,
+		Genre:   req.Genre,
+	}
+
+	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+	defer cancel()
+
+	result, err := s.mangaColl.InsertOne(ctx, m)
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to create manga"})
+		return
+	}
+
+	if oid, ok := result.InsertedID.(primitive.ObjectID); ok {
+		m.ID = oid
+	}
+
+	writeJSON(w, http.StatusCreated, m)
 }
 
 func (s *Server) updateNotification(w http.ResponseWriter, r *http.Request) {
@@ -237,7 +296,7 @@ func (s *Server) updateNotification(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
 
-	result, err := s.coll.UpdateOne(ctx, bson.M{"_id": objID}, bson.M{"$set": updates})
+	result, err := s.notifyColl.UpdateOne(ctx, bson.M{"_id": objID}, bson.M{"$set": updates})
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to update notification"})
 		return
@@ -265,7 +324,7 @@ func (s *Server) deleteNotification(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
 	defer cancel()
 
-	result, err := s.coll.DeleteOne(ctx, bson.M{"_id": objID})
+	result, err := s.notifyColl.DeleteOne(ctx, bson.M{"_id": objID})
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to delete notification"})
 		return
