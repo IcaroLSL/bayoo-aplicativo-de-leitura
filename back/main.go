@@ -22,25 +22,6 @@ type LoginResponse struct {
 	Name string `bson:"name" json:"name"`
 }
 
-type Manga struct {
-	ID     primitive.ObjectID `bson:"_id,omitempty" json:"id"`
-	Name   string             `bson:"name" json:"name"`
-	Url    string             `bson:"url" json:"url"`
-	Author string             `bson:"author" json:"author"`
-	Image  string             `bson:"image" json:"image"`
-	Status string             `bson:"status" json:"status"`
-	Genre  []string           `bson:"genre" json:"genre"`
-}
-
-type CreateMangaRequest struct {
-	Name     string `json:"name"`
-	Url      string `json:"url"`
-	Author   string `json:"author"`
-	Image    string `json:"image"`
-	Status   string `json:"status"`
-	Genre []string `json:"genre"`
-}
-
 type Notification struct {
 	ID        primitive.ObjectID `bson:"_id,omitempty" json:"id"`
 	UserID    string             `bson:"userId" json:"userId"`
@@ -64,6 +45,28 @@ type UpdateNotificationRequest struct {
 	Message  *string `json:"message"`
 	Read     *bool   `json:"read"`
 	Priority *string `json:"priority"`
+}
+
+type Manga struct {
+	ID          primitive.ObjectID `bson:"_id,omitempty" json:"id"`
+	UserID      string             `bson:"userId" json:"userId"`
+	Name        string             `bson:"name" json:"name"`
+	Url         string             `bson:"url" json:"url"`
+	Author      string             `bson:"author" json:"author"`
+	Image       string             `bson:"image" json:"image"`
+	Status      string             `bson:"status" json:"status"`
+	Genre     []string             `bson:"genre" json:"genre"`
+	Timestamp time.Time            `bson:"timestamp" json:"timestamp"`
+}
+
+type CreateMangaRequest struct {
+	UserID   string `json:"userId"`
+	Name     string `json:"name"`
+	Url      string `json:"url"`
+	Author   string `json:"author"`
+	Image    string `json:"image"`
+	Status   string `json:"status"`
+	Genre []string `json:"genre"`
 }
 
 type Server struct {
@@ -107,6 +110,7 @@ func main() {
 	r.Patch("/v1/notifications/{id}", server.updateNotification)
 	r.Delete("/v1/notifications/{id}", server.deleteNotification)
 
+	r.Get("/v1/manga", server.listMangas)
 	r.Post("/v1/manga", server.createManga)
 
 	log.Printf("listening on :%s", port)
@@ -221,42 +225,6 @@ func (s *Server) createNotification(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusCreated, n)
 }
 
-func (s *Server) createManga(w http.ResponseWriter, r *http.Request) {
-	var req CreateMangaRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid json"})
-		return
-	}
-	if req.Name == "" || req.Url == "" || req.Author == "" || req.Status == "" || req.Genre == nil {
-		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "name, url, author, status, genre are required"})
-		return
-	}
-
-	m := Manga{
-		Name:    req.Name,
-		Url:     req.Url,
-		Author:  req.Author,
-		Status:  req.Status,
-		Image:   req.Image,
-		Genre:   req.Genre,
-	}
-
-	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
-	defer cancel()
-
-	result, err := s.mangaColl.InsertOne(ctx, m)
-	if err != nil {
-		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to create manga"})
-		return
-	}
-
-	if oid, ok := result.InsertedID.(primitive.ObjectID); ok {
-		m.ID = oid
-	}
-
-	writeJSON(w, http.StatusCreated, m)
-}
-
 func (s *Server) updateNotification(w http.ResponseWriter, r *http.Request) {
 	idParam := chi.URLParam(r, "id")
 	if idParam == "" {
@@ -356,3 +324,66 @@ func getEnv(key, fallback string) string {
 	return value
 }
 
+func (s *Server) listMangas(w http.ResponseWriter, r *http.Request) {
+	userID := r.URL.Query().Get("id")
+	if userID == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "id is required"})
+		return
+	}
+
+	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+	defer cancel()
+
+	cur, err := s.mangaColl.Find(ctx, bson.M{"userId": userID}, options.Find().SetSort(bson.M{"timestamp": -1}))
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to fetch mangas"})
+		return
+	}
+	defer cur.Close(ctx)
+
+	items := make([]Manga, 0)
+	if err := cur.All(ctx, &items); err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to decode mangas"})
+		return
+	}
+
+	writeJSON(w, http.StatusOK, map[string]any{"mangas": items})
+}
+
+func (s *Server) createManga(w http.ResponseWriter, r *http.Request) {
+	var req CreateMangaRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid json"})
+		return
+	}
+	if req.Name == "" || req.Url == "" || req.Author == "" || req.Status == "" || req.Genre == nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "name, url, author, status, genre are required"})
+		return
+	}
+
+	m := Manga{
+		Name:    req.Name,
+		Url:     req.Url,
+		Author:  req.Author,
+		Status:  req.Status,
+		Image:   req.Image,
+		Genre:   req.Genre,
+		UserID:  req.UserID,
+		Timestamp: time.Now().UTC(),
+	}
+
+	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+	defer cancel()
+
+	result, err := s.mangaColl.InsertOne(ctx, m)
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to create manga"})
+		return
+	}
+
+	if oid, ok := result.InsertedID.(primitive.ObjectID); ok {
+		m.ID = oid
+	}
+
+	writeJSON(w, http.StatusCreated, m)
+}

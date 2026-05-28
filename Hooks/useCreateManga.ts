@@ -1,13 +1,16 @@
 import axios from 'axios';
 import { useState } from 'react';
 import { CreateMangaRequest, Manga } from 'interface/manga';
+import { getAmbientVariables } from 'ambientVariable';
 
 interface CreateMangaResult {
   createManga: (payload: CreateMangaRequest) => Promise<{ success: boolean; manga?: Manga; error?: string }>;
   loading: boolean;
 }
 
-const baseUrl = 'https://vital-recreational-striking-antiques.trycloudflare.com';
+
+
+const { baseUrl } = getAmbientVariables();
 
 export function useCreateManga(): CreateMangaResult {
   const [loading, setLoading] = useState(false);

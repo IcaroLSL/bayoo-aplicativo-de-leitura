@@ -15,4 +15,5 @@ export interface CreateMangaRequest {
     status: string;
     image?: string;
     genre: string[];
+    userId: string;
 }

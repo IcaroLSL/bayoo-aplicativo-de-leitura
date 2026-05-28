@@ -1,4 +1,5 @@
 import * as yup from 'yup';
+import * as SecureStore from 'expo-secure-store';
 import { cadastroMangaSchema } from 'Schemas/cadastroMangaSchemas';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { TextField } from 'Components/UI/FormFields/TextField';
@@ -111,6 +112,7 @@ export default function Manga() {
             status: formData.status ?? '',
             image: formData.image?.trim() || undefined,
             genre: genreValues,
+            userId: await SecureStore.getItemAsync('user_id') || '',
         };
 
         const result = await createManga(payload);

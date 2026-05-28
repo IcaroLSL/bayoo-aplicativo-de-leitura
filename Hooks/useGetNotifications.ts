@@ -1,5 +1,8 @@
 import axios from 'axios';
 import { useCallback, useState } from 'react';
+import { getAmbientVariables } from 'ambientVariable';
+
+const { baseUrl } = getAmbientVariables();
 
 interface UseNotificationsResult {
   GetNotifications?: (id: string) => Promise<UseNotificationsResult>;
@@ -25,8 +28,7 @@ export function useGetNotifications(): UseNotificationsResult {
   const GetNotifications = useCallback(async (id: string): Promise<UseNotificationsResult> => {
     setLoading(true);
     try {
-      const url = 'https://vital-recreational-striking-antiques.trycloudflare.com'
-      const res = await axios.get(`${url}/v1/notifications?id=${id}`);
+      const res = await axios.get(`${baseUrl}/v1/notifications?id=${id}`);
       if (res.status === 200) {
         const data = res.data as { notifications?: Notification[] };
         setNotifications(data.notifications ?? []);

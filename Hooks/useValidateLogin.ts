@@ -1,6 +1,9 @@
 import axios from 'axios';
 import * as SecureStore from 'expo-secure-store';import { useState } from 'react';
 import { LoginResponse } from 'interface/login';
+import { getAmbientVariables } from 'ambientVariable';
+
+const { baseUrl } = getAmbientVariables();
 
 async function save(key: string, value: string) {
   await SecureStore.setItemAsync(key, value);
@@ -17,8 +20,7 @@ export function useValidateLogin(): UseValidateLoginResult {
   const validateLogin = async (username: string, password: string): Promise<LoginResponse> => {
     setLoading(true);
     try {
-    const url = 'https://vital-recreational-striking-antiques.trycloudflare.com'
-    const res = await axios.get(`${url}/v1/login?username=${username}&password=${password}`)
+    const res = await axios.get(`${baseUrl}/v1/login?username=${username}&password=${password}`)
       if (res.status === 200) {
         res.data.sucess = true;
         await save('user_id', res.data.id);
