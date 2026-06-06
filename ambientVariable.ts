@@ -3,5 +3,5 @@ export function getAmbientVariables() {
   if (typeof envBaseUrl === 'string' && envBaseUrl.trim().length > 0) {
     return { baseUrl: envBaseUrl };
   }
-  return { baseUrl: 'https://importantly-living-shaw-platform.trycloudflare.com' };
+  return { baseUrl: 'https://gore-boxing-toronto-award.trycloudflare.com' };
 }

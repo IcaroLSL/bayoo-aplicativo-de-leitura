@@ -66,7 +66,16 @@ type CreateMangaRequest struct {
 	Author   string `json:"author"`
 	Image    string `json:"image"`
 	Status   string `json:"status"`
-	Genre []string `json:"genre"`
+	Genre  []string `json:"genre"`
+}
+
+type UpdateMangaRequest struct {
+	Name     *string `json:"name"`
+	Url	     *string `json:"url"`
+	Author   *string `json:"author"`
+	Image    *string `json:"image"`
+	Status   *string `json:"status"`
+	Genre  *[]string `json:"genre"`
 }
 
 type Server struct {
@@ -112,12 +121,34 @@ func main() {
 
 	r.Get("/v1/manga", server.listMangas)
 	r.Post("/v1/manga", server.createManga)
+	r.Patch("/v1/manga/{id}", server.updateManga)
+	r.Delete("/v1/manga/{id}", server.deleteManga)
 
 	log.Printf("listening on :%s", port)
 	if err := http.ListenAndServe(":"+port, r); err != nil {
 		log.Fatalf("server error: %v", err)
 	}
 }
+
+func writeJSON(w http.ResponseWriter, status int, payload any) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	if payload == nil {
+		return
+	}
+	if err := json.NewEncoder(w).Encode(payload); err != nil {
+		log.Printf("json encode error: %v", err)
+	}
+}
+
+func getEnv(key, fallback string) string {
+	value := os.Getenv(key)
+	if value == "" {
+		return fallback
+	}
+	return value
+}
+
 
 func (s *Server) listUser(w http.ResponseWriter, r *http.Request) {
 	username := r.URL.Query().Get("username")
@@ -305,25 +336,6 @@ func (s *Server) deleteNotification(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]string{"status": "deleted"})
 }
 
-func writeJSON(w http.ResponseWriter, status int, payload any) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(status)
-	if payload == nil {
-		return
-	}
-	if err := json.NewEncoder(w).Encode(payload); err != nil {
-		log.Printf("json encode error: %v", err)
-	}
-}
-
-func getEnv(key, fallback string) string {
-	value := os.Getenv(key)
-	if value == "" {
-		return fallback
-	}
-	return value
-}
-
 func (s *Server) listMangas(w http.ResponseWriter, r *http.Request) {
 	userID := r.URL.Query().Get("id")
 	if userID == "" {
@@ -386,4 +398,91 @@ func (s *Server) createManga(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(w, http.StatusCreated, m)
+}
+
+func (s *Server) updateManga(w http.ResponseWriter, r *http.Request) {
+	idParam := chi.URLParam(r, "id")
+	if idParam == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "id is required"})
+		return
+	}
+
+	objID, err := primitive.ObjectIDFromHex(idParam)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid id"})
+		return
+	}
+
+	var req CreateMangaRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid json"})
+		return
+	}
+
+	updates := bson.M{}
+	if req.Name != "" {
+		updates["name"] = req.Name
+	}
+	if req.Url != "" {
+		updates["url"] = req.Url
+	}
+	if req.Author != "" {
+		updates["author"] = req.Author
+	}
+	if req.Status != "" {
+		updates["status"] = req.Status
+	}
+	if req.Image != "" {
+		updates["image"] = req.Image
+	}
+	if req.Genre != nil {
+		updates["genre"] = req.Genre
+	}
+	if len(updates) == 0 {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "no fields to update"})
+		return
+	}
+
+	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+	defer cancel()
+
+	result, err := s.mangaColl.UpdateOne(ctx, bson.M{"_id": objID}, bson.M{"$set": updates})
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to update manga"})
+		return
+	}
+	if result.MatchedCount == 0 {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "manga not found"})
+		return
+	}
+
+	writeJSON(w, http.StatusOK, map[string]string{"status": "updated"})
+}
+
+func (s *Server) deleteManga(w http.ResponseWriter, r *http.Request) {
+	idParam := chi.URLParam(r, "id")
+	if idParam == "" {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "id is required"})
+		return
+	}
+	objID, err := primitive.ObjectIDFromHex(idParam)
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid id"})
+		return
+	}
+
+	ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+	defer cancel()
+
+	result, err := s.mangaColl.DeleteOne(ctx, bson.M{"_id": objID})
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "failed to delete manga"})
+		return
+	}
+	if result.DeletedCount == 0 {
+		writeJSON(w, http.StatusNotFound, map[string]string{"error": "manga not found"})
+		return
+	}
+
+	writeJSON(w, http.StatusOK, map[string]string{"status": "deleted"})
 }

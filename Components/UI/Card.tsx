@@ -1,17 +1,26 @@
 import React from 'react';
 import { TextApp } from 'Components/UI/Text';
-import { View, Image } from 'react-native';
-
+import { View, Image, useColorScheme } from 'react-native';
+import { MaterialCommunityIcons, FontAwesome } from '@expo/vector-icons';
 type CardProps = {
   name: string;
   imageUrl: string;
 };
 
 export function Card({ name, imageUrl }: CardProps) {
+  const colorScheme = useColorScheme();
+  const iconColor = colorScheme === 'dark' ? 'white' : 'black';
+
   return (
     <View>
-        <Image className='w-[10em] h-[14em] object-cover rounded-md' source={{ uri: imageUrl }} />
-        <TextApp className='semi-bold'>{name}</TextApp>
+      <View>
+          <Image className='w-[10em] h-[14em] object-cover rounded-md' source={{ uri: imageUrl }} />
+          <MaterialCommunityIcons name="heart" size={24} color="red" className='absolute top-2 right-2' />
+      </View>
+      <View className='flex-row justify-center mt-2 space-x-4'>
+        <FontAwesome name="pencil-square-o" size={24} color={iconColor} className='mr-2'/>
+        <MaterialCommunityIcons name="delete-forever" size={24} color={iconColor} className='ml-2'/>
+      </View>
     </View>
   );
 }
