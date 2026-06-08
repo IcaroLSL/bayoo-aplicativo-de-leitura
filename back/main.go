@@ -85,7 +85,7 @@ type Server struct {
 }
 
 func main() {
-	mongoURI := getEnv("MONGO_URI", "mongodb://localhost:27017")
+	mongoURI := getEnv("MONGO_URI", "mongodb+srv://icarolsl_db_user:jujutsu@ymir.bovtqfk.mongodb.net/?appName=Ymir")
 	dbName := getEnv("MONGO_DB", "bayoo")
 	port := getEnv("PORT", "8080")
 
@@ -112,6 +112,9 @@ func main() {
 		AllowCredentials: false,
 		MaxAge:           300,
 	}))
+
+	r.Get("", server.info)
+
 	r.Get("/v1/login", server.listUser)
 
 	r.Get("/v1/notifications", server.listNotifications)
@@ -149,6 +152,21 @@ func getEnv(key, fallback string) string {
 	return value
 }
 
+func (s *Server) info(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, map[string]interface{}{"message": "Ymir API is running",
+												       	"routes": []string{
+																		      "GET /v1/login?username={username}&password={password}",
+																		      "GET /v1/notifications?id={userId}",
+																		      "POST /v1/notifications",
+																		      "PATCH /v1/notifications/{id}",
+																		      "DELETE /v1/notifications/{id}",
+																		      "GET /v1/manga?id={userId}",
+																		      "POST /v1/manga",
+																		      "PATCH /v1/manga/{id}",
+																		      "DELETE /v1/manga/{id}",
+												  					      },
+												 })
+}
 
 func (s *Server) listUser(w http.ResponseWriter, r *http.Request) {
 	username := r.URL.Query().Get("username")
