@@ -3,5 +3,5 @@ export function getAmbientVariables() {
   if (typeof envBaseUrl === 'string' && envBaseUrl.trim().length > 0) {
     return { baseUrl: envBaseUrl };
   }
-  return { baseUrl: 'https://gore-boxing-toronto-award.trycloudflare.com' };
+  return { baseUrl: 'https://bayoo-api.vercel.app' };
 }
