@@ -15,7 +15,7 @@ interface UseMangaResult {
 interface Notification {
     id: string;
     title: string;
-    message: string;
+    image: string;
     read: boolean;
     timestamp: Date;
     priority: 'info' | 'low' | 'medium' | 'high' | 'warning' | 'critical';

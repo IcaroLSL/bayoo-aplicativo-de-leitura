@@ -3,7 +3,7 @@ import ModalComponent from 'Components/UI/Modal';
 import SlideModalComponent from 'Components/UI/SideModal';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Text, View, Pressable } from 'react-native';
+import { Text, View, Pressable, Platform } from 'react-native';
 import { initialWindowMetrics, SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import { useGetNotifications } from 'Hooks/useGetNotifications';
@@ -34,7 +34,18 @@ export const ScreenContent: React.FC<ScreenContentProps> = ({ title, path, child
     let isMounted = true;
 
     const loadUserId = async () => {
-      const storedUserId = (await SecureStore.getItemAsync('user_id')) || '';
+      let storedUserId = '';
+
+      try {
+        if (Platform.OS === 'web') {
+          storedUserId = localStorage.getItem('user_id') || '';
+        } else {
+          storedUserId = (await SecureStore.getItemAsync('user_id')) || '';
+        }
+      } catch (e) {
+        console.warn('Erro ao carregar user_id:', e);
+      }
+
       if (isMounted) {
         setNotificationUserId(storedUserId);
       }
