@@ -29,7 +29,7 @@ export function useGetManga(): UseMangaResult {
   const GetManga = useCallback(async (id: string): Promise<UseMangaResult> => {
     setLoading(true);
     try {
-      const res = await axios.get(`${baseUrl}/v1/mangas?id=${id}`);
+      const res = await axios.get(`${baseUrl}/v1/manga?id=${id}`);
       if (res.status === 200) {
         const data = res.data as { mangas?: Manga[] };
         setMangas(data.mangas ?? []);

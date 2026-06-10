@@ -2,7 +2,7 @@ import { ScreenContent } from 'Components/Page/ScreenContent';
 import { router, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Image, Text, View, StyleSheet, ScrollView, Pressable } from 'react-native';
-import { Card } from 'Components/UI/Card';
+import { Card } from 'Components/Page/CardManga';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import * as SecureStore from 'expo-secure-store';
 import { useGetManga } from 'Hooks/useGetManga';
@@ -75,6 +75,7 @@ export default function HomeManga() {
                 {!loading && !error && mangas.map((manga) => (
                   <Card
                     key={manga.id}
+                    id={manga.id}
                     name={manga.name}
                     imageUrl={manga.image || ''}
                   />
